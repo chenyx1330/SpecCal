@@ -1,0 +1,49 @@
+model: patchtrans
+dataset: sim
+output_dir: ../outputs/patch_transformer_synset
+
+project_roots:
+  patchtrans: ../base_models/patch_transformer
+
+run:
+  train: false
+  test_direct: true
+  test_speccal: true
+
+patchtrans:
+  train:
+    template: ../base_models/patch_transformer/code/template/train_para_template.yaml
+    data: ../data/synset/patch_transformer
+    vocab_smiles: ../data/synset/patch_transformer/vocab_smiles.pt
+    vocab_formula: ../data/synset/patch_transformer/vocab_formula.pt
+    epochs: 30
+
+  test_direct:
+    template: ../base_models/patch_transformer/code/template/inference_pretrain_template.yaml
+    model_ckpt: ../checkpoints/patch_transformer/synset.pt
+    test_data: ../data/synset/patch_transformer/test_set.pt
+    vocab_smiles: ../data/synset/patch_transformer/vocab_smiles.pt
+    vocab_formula: ../data/synset/patch_transformer/vocab_formula.pt
+    beam_width: 10
+    n_best: 10
+    batch_size: 512
+
+  speccal:
+    template: ../base_models/patch_transformer/code/template/mcts_pretrain_template.yaml
+    test_set_pt: ../data/synset/patch_transformer/test_set.pt
+    raw_ir_txt: ../data/synset/patch_transformer/src-test_raw.txt
+    vocab_smiles: ../data/synset/patch_transformer/vocab_smiles.pt
+    vocab_formula: ../data/synset/patch_transformer/vocab_formula.pt
+    chemprop_model: ../checkpoints/chemprop_ir
+    phase: gas
+    initial_group_size: 10
+    max_iterations: 30
+    C_param: 1.5
+    num_samples: 2
+    num_pos: 1
+    temperature: 1.0
+    top_n: 10
+    fixed_quota_mix_result: true
+    refined_quota: 7
+    mmr_lambda: 0.7
+    sim_dedup_thr: 0.9

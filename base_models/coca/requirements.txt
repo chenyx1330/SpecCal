@@ -1,0 +1,8 @@
+torch
+transformers
+tqdm
+h5py
+scikit-learn
+pandas
+selfies
+rdkit-pypi

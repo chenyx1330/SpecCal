@@ -1,0 +1,20 @@
+{
+  "split_csv": "../../data/synset/coca/split.csv",
+  "vocab_path": "../../data/synset/coca/vocab.json",
+  "model_checkpoint_path": "../../checkpoints/coca/synset.pt",
+  "output_dir": "../../outputs/coca_synset/speccal",
+  "src_txt": "../../data/synset/coca/src-test.txt",
+  "src_raw_txt": "../../data/synset/coca/src-test_raw.txt",
+  "reward_mode": "chem",
+  "chemprop_model": "../../checkpoints/chemprop_ir",
+  "phase": "gas",
+  "n_best": 10,
+  "mcts_iterations": 50,
+  "mcts_c": 1.5,
+  "sample_tokens": 2,
+  "num_pos": 1,
+  "temperature": 1.0,
+  "mmr_lambda": 0.7,
+  "refined_quota": 7,
+  "seed": 3247
+}

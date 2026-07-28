@@ -1,0 +1,28 @@
+# Requirements for the IR2Mol and CoCa base models
+# Tested with Python 3.10
+# Corresponds to the `irtomol` conda environment
+
+# Deep learning
+torch==2.5.1
+torchvision==0.20.1
+torchaudio==2.2.0
+pytorch-lightning==2.6.1
+torchmetrics==1.9.0
+
+# Sequence-to-sequence model (IR2Mol backbone)
+OpenNMT-py==3.0.3
+
+# Chemistry
+rdkit==2025.9.6
+
+# Scientific computing
+numpy==1.26.4
+scipy==1.15.2
+scikit-learn==1.7.2
+pandas==1.5.3
+transformers==4.48.3
+einops==0.8.2
+
+# Utilities
+tqdm==4.67.1
+PyYAML>=6.0

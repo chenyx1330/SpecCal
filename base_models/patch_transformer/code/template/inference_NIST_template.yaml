@@ -1,0 +1,27 @@
+# Model Parameters
+model: ./run/exp2_fine_tune/model/EPOCH_final.pt
+spec_embed: 'EmbedPatchAttention'
+spec_len: 3200
+patch_len: 64
+spec_mask_len: 50
+formula: True
+formula_max_padding: 15
+smiles_max_padding: 40
+d_model: 512
+num_heads: 8
+layer_num: 4
+d_ff: 2048
+dropout: 0.1
+
+# Data 
+test_data:  ../../data/patch_transformer/NIST_data/test_set.pt
+vocab_formula:  ../../data/patch_transformer/vocab/vocab_formula.pt
+vocab_smiles:  ../../data/patch_transformer/vocab/vocab_smiles.pt
+
+# Translate Parameters
+save_path: ./result/exp2_fine_tune_inference
+batch_size: 512
+seed: 3234
+beam_width: 10
+n_best: 10
+testInf: False # If True, only run inference for 10 batches

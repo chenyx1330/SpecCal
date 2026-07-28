@@ -1,0 +1,20 @@
+{
+  "split_csv": "../../data/nist/coca/split.csv",
+  "vocab_path": "../../data/nist/coca/vocab.json",
+  "model_checkpoint_path": "../../checkpoints/coca/nist.pt",
+  "output_dir": "../../outputs/coca_nist/speccal",
+  "src_txt": "../../data/nist/coca/src-test.txt",
+  "src_raw_txt": "../../data/nist/coca/src-test_raw.txt",
+  "reward_mode": "chem",
+  "chemprop_model": "../../checkpoints/chemprop_ir",
+  "phase": "gas",
+  "n_best": 10,
+  "mcts_iterations": 50,
+  "mcts_c": 1.5,
+  "sample_tokens": 2,
+  "num_pos": 1,
+  "temperature": 1.0,
+  "mmr_lambda": 0.7,
+  "refined_quota": 7,
+  "seed": 3247
+}

@@ -1,0 +1,27 @@
+# Model Parameters
+model: ./run/exp3_pretrain_new/model/EPOCH_final.pt
+spec_embed: 'EmbedPatchAttention'
+spec_len: 3200
+patch_len: 64
+spec_mask_len: 50
+formula: True
+formula_max_padding: 15
+smiles_max_padding: 40
+d_model: 512https://weidixie.github.io/data/phd-doc.pdf
+num_heads: 8
+layer_num: 4
+d_ff: 2048
+dropout: 0.1
+
+# Data 
+test_data: ./data/pretrain_data_new/test_set.pt
+vocab_formula: ./data/vocab/vocab_formula.pt
+vocab_smiles: ./data/vocab/vocab_smiles.pt
+
+# Translate Parameters
+save_path: ./result/exp3_pretrain_inference_new
+batch_size: 512
+seed: 3234
+beam_width: 10
+n_best: 10
+testInf: False # If True, only run inference for 10 batches

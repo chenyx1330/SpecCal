@@ -1,0 +1,49 @@
+model: ir2mol
+dataset: real
+output_dir: ../outputs/ir2mol_nist
+
+project_roots:
+  ir2mol: ../base_models/ir2mol
+
+run:
+  train: false
+  test_direct: true
+  test_speccal: true
+
+ir2mol:
+  train:
+    template: ../base_models/ir2mol/src/IR2mol_wrapper/template/fine_tune_NIST.yaml
+    data_folder: ../data/nist/ir2mol
+    pretrained_ckpt: ../checkpoints/ir2mol/synset.pt
+    steps: 255000
+
+  test_direct:
+    model_ckpt: ../checkpoints/ir2mol/nist.pt
+    src_txt: ../data/nist/ir2mol/src-test.txt
+    tgt_txt: ../data/nist/ir2mol/tgt-test.txt
+    gpu: 0
+    batch_size: 32
+    beam_size: 10
+    n_best: 10
+    min_length: 5
+
+  speccal:
+    spectra_file: ../data/nist/ir2mol/src-test.txt
+    target_spectra_file: ../data/nist/ir2mol/src-test_raw.txt
+    tgt_txt: ../data/nist/ir2mol/tgt-test.txt
+    chemprop_model: ../checkpoints/chemprop_ir
+    reward_mode: chem
+    phase: gas
+    n_best: 10
+    mcts_iterations: 50
+    reward_threshold: 0.85
+    mcts_c: 1.5
+    sample_tokens: 1
+    num_pos: 1
+    temperature: 1.0
+    max_sampling_attempts: 3
+    formula_penalty_weight: 0.25
+    position_penalty_weight: 0.4
+    mmr_lambda: 0.7
+    similarity_dedup_threshold: 0.9
+    refined_quota: 7

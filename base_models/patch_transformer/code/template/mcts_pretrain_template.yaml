@@ -1,0 +1,81 @@
+# ======================================================
+# MCTS refinement configuration for Patch Transformer
+# ======================================================
+
+# ----------------------------
+# Trained model
+# ----------------------------
+model: ./run/exp1/model/EPOCH_final.pt   # path to *.pt (state-dict) or *.tar (checkpoint)
+spec_embed: 'EmbedPatchAttention'
+spec_len: 3200
+patch_len: 64
+spec_mask_len: 50      # must equal spec_len / patch_len
+d_model: 512
+num_heads: 8
+layer_num: 4
+d_ff: 2048
+dropout: 0.1
+
+# ----------------------------
+# Vocabulary
+# (built automatically on first training run)
+# ----------------------------
+vocab_smiles:  ./run/exp1/vocab/vocab_smiles.pt
+formula: True
+vocab_formula: ./run/exp1/vocab/vocab_formula.pt
+
+# ----------------------------
+# Data
+# (explicit test set + raw IR for SID scoring)
+# ----------------------------
+test_set_pt: ./run/exp1/my_data/reordered_test_set.pt
+raw_ir_txt: ./run/exp1/my_data/src-test_raw.txt
+seed: 3234
+
+# ----------------------------
+# Initial seed for refine (no beam search in mcts_main)
+# ----------------------------
+# Optional: one smiles per line, aligned with test_set_pt order.
+# If null, mcts_main uses each sample's gt_smiles as the root seed.
+initial_smiles_txt: null
+initial_group_size: 10
+
+# ----------------------------
+# MCTS parameters
+# ----------------------------
+max_iterations: 30          # MCTS iterations per molecule
+reward_threshold: 0.95      # early stop when a node exceeds this reward
+                             # (only triggers when formula also matches)
+C_param: 1.4                # UCT exploration constant
+num_samples: 2              # temperature samples per expansion
+num_pos: 1                  # number of tail tokens to trim during expansion
+temperature: 1.0            # sampling temperature (>1 = more exploratory)
+position_penalty_weight: 0.35 # score = confidence + position_penalty ppw
+max_sampling_attempts: 1    # max attempts per expansion to find new children
+decode_max_len: 50          # autoregressive max length during expansion
+decode_max_extra_tokens: 20 # additional tokens for decoding
+top_n: 10                   # number of final results to output per molecule
+fixed_quota_mix_result: true # true: use refined+initial fixed-quota mixing
+refined_quota: 7            # refined quota used when fixed_quota_mix_result=true
+
+# ----------------------------
+# MMR diversity selection
+# ----------------------------
+mmr_lambda: 0.7             # 1.0 = pure reward ranking, 0.0 = pure diversity
+sim_dedup_thr: 0.9          # Tanimoto threshold for near-duplicate pruning
+
+# ----------------------------
+# Reward function
+# ----------------------------
+formula_penalty_weight: 0.3 #fpw
+use_gaussian_smoothing: false
+gaussian_sigma: 1.0
+
+# ChemPropSIDReward (required)
+chemprop_model: null
+phase: gas                  # gas | liquid | kbr | nujolmull | ccl4 | all
+
+# ----------------------------
+# Output
+# ----------------------------
+save_path: ./result/mcts/pretrain/ir-0.05

@@ -1,0 +1,44 @@
+# Model Parameters
+model: null
+Resume: False
+
+spec_embed: 'EmbedPatchAttention'
+spec_len: 3200
+patch_len: 64
+spec_mask_len: 50
+formula: True
+formula_max_padding: 15
+smiles_max_padding: 60
+d_model: 512
+num_heads: 8
+layer_num: 4
+d_ff: 2048
+dropout: 0.1
+
+# Data 
+data: ./data/pretrain_data_new
+vocab_formula: ./data/vocab/vocab_formula.pt
+vocab_smiles: ./data/vocab/vocab_smiles.pt 
+split_testdata: True
+aug_mode: null
+testset_aug: null
+
+aug_num: 2
+smi_aug_num: 1
+max_shift: null
+theta: 0.01
+alpha: 5
+
+# Train Parameters
+save_path: ./run/exp3_pretrain_new
+batch_size: 128
+num_epochs: 10
+base_lr: 1.0
+warmup_steps: 3000
+test_train: False
+seed: 3234
+
+earlystop_delta: 
+earlystop_patience: 
+report_step: 40
+check_point_step: 20

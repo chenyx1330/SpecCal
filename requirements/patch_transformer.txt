@@ -1,0 +1,23 @@
+# Requirements for PatchTransformer base model
+# Tested with Python 3.9
+# Corresponds to the `patchAttention` conda environment
+
+# Deep learning
+torch==2.0.1
+
+# Chemistry
+rdkit==2022.9.1
+
+# Scientific computing
+numpy==1.22.4
+scipy==1.7.3
+scikit-learn==0.24.2
+pandas==1.4.2
+
+# Spectra parsing
+jcamp==1.2.2
+
+# Utilities
+tqdm>=4.66
+PyYAML>=6.0
+tensorboard==2.14.1

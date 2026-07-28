@@ -1,0 +1,44 @@
+# Model Parameters
+model: ./run/exp1/model/EPOCH_final.pt
+Resume: False
+
+spec_embed: 'EmbedPatchAttention'
+spec_len: 3200
+patch_len: 64
+spec_mask_len: 50
+formula: True
+formula_max_padding: 15
+smiles_max_padding: 100
+d_model: 512
+num_heads: 8
+layer_num: 4
+d_ff: 2048
+dropout: 0.1
+
+# Data 
+data: ../../data/patch_transformer/NIST_data
+vocab_formula: ../../data/patch_transformer/vocab/vocab_formula.pt
+vocab_smiles: ../../data/patch_transformer/vocab/vocab_smiles.pt
+split_testdata: True
+aug_mode:
+testset_aug: 
+
+aug_num: 2
+smi_aug_num: 1
+max_shift: null
+theta: 0.01
+alpha: 5
+
+# Train Parameters
+save_path: ./test/run1_fine_tune
+batch_size: 128
+num_epochs: 30
+base_lr: 1.0
+warmup_steps: 3000
+test_train: False
+seed: 3234
+
+earlystop_delta: 
+earlystop_patience: 5
+report_step: 40
+check_point_step: 20
