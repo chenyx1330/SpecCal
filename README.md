@@ -81,7 +81,7 @@ The [data layout](data/README.md) describes the expected inputs. The [checkpoint
 
 #### Chemprop-IR checkpoint
 
-For spectral scoring, place your compatible Chemprop-IR checkpoint (`.pt`) directly in `checkpoints/chemprop_ir/`. If you use an ensemble, place its `.pt` files in the same directory. See the upstream project for training code and instructions. [Chemprop-IR](https://github.com/gfm-collab/chemprop-IR)
+Place the Chemprop-IR checkpoint (`.pt`) in `checkpoints/chemprop_ir/`. To train a checkpoint, see the [upstream Chemprop-IR repository](https://github.com/gfm-collab/chemprop-IR) for training code and instructions.
 
 ### 3. Run SpecCal
 
