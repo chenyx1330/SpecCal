@@ -9,7 +9,8 @@ Yixuan Chen · Bo Liu · Yusen Tan · Guokun Yang · Wenjie Du · Jun Xia
 **KDD ’27** · [Paper DOI](https://doi.org/10.1145/3862868.3871702) · [Quick start](#quick-start) · [Citation](#citation)
 
 <p>
-  <img src="assets/speccal-hero.webp" width="900" alt="Concept illustration showing infrared spectral traces branching toward several candidate molecular structures, with one candidate highlighted.">
+  <img src="assets/speccal-hero-v2.webp" width="900" alt="SpecCal workflow showing an observed infrared spectrum, base candidates, Monte Carlo tree search with spectral scoring, and a calibrated top-k shortlist.">
+  <br><sub>Concept illustration. Spectra and molecular structures are schematic.</sub>
 </p>
 
 </div>
