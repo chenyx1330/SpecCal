@@ -1,151 +1,161 @@
+<div align="center">
+
 # SpecCal
 
-SpecCal is a training-free, ambiguity-aware candidate calibration framework for infrared spectrum-based molecular structure reconstruction. It refines the candidate set from a pretrained IR-to-molecule base model at test time, without modifying or retraining that model.
+**Ambiguity-Aware Candidate Calibration for Infrared Spectrum-Based Molecular Structure Reconstruction**
 
-SpecCal combines uncertainty-aware local SMILES expansion, Monte Carlo Tree Search (MCTS), Chemprop-IR spectral-consistency rewards, and Maximal Marginal Relevance (MMR) selection to return candidates that are both spectrum-consistent and structurally diverse.
+Yixuan Chen · Bo Liu · Yusen Tan · Guokun Yang · Wenjie Du · Jun Xia
 
-## Repository Layout
+**KDD ’27** · [Paper DOI](https://doi.org/10.1145/3862868.3871702) · [Quick start](#quick-start) · [Citation](#citation)
 
-```text
-SpecCal_repo/
-├── speccal_pipeline/        # Unified runner for IR2Mol and Patch Transformer
-├── base_models/
-│   ├── ir2mol/              # IR2Mol implementation and SpecCal integration
-│   ├── patch_transformer/   # Patch Transformer implementation and SpecCal integration
-│   └── coca/                # CoCa implementation, training, and SpecCal integration
-├── reward_models/
-│   └── chemprop_ir/         # Chemprop-IR runtime used by spectral rewards
-├── configs/                 # Portable experiment configurations
-├── requirements/            # Environment-specific dependencies
-├── data/                    # Dataset layout documentation only
-└── checkpoints/             # Checkpoint layout documentation only
+</div>
+
+SpecCal refines the candidate molecules proposed by a pretrained infrared (IR) spectrum-to-structure model. At inference time, it uses spectral agreement to rerank existing candidates and search for plausible alternatives. The base model stays frozen throughout calibration.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Observed IR spectrum"] --> B["Base model candidates"]
+    B --> C["Monte Carlo tree search"]
+    A --> D["Spectral consistency"]
+    D --> C
+    C --> E["Calibrated top-k candidates"]
 ```
 
-Datasets, model checkpoints, generated predictions, logs, and visualization or analysis scripts are intentionally not included.
+1. **Generate candidates.** Start from the base model's candidate SMILES.
+2. **Explore local edits.** Use Monte Carlo tree search (MCTS) to expand uncertain token positions with the frozen base model.
+3. **Score spectral agreement.** Predict the IR spectrum of each valid candidate with Chemprop-IR and compare it with the observed spectrum.
+4. **Select the final list.** Use maximal marginal relevance (MMR) to balance spectral consistency with structural diversity.
 
-## Method
+## Quick start
 
-Given the top candidates from a pretrained base model, SpecCal:
+### 1. Set up the environment
 
-1. initializes the MCTS tree with the base model's top SMILES candidates;
-2. selects a promising SMILES node from the current tree with the MCTS selection rule;
-3. identifies uncertain token positions in that selected SMILES and locally expands it with the frozen base model;
-4. evaluates valid expanded candidates by agreement between observed and Chemprop-IR-predicted spectra, then backpropagates the reward through the tree; and
-5. repeats selection, expansion, evaluation, and backpropagation until the search budget is exhausted, then applies MMR to produce the final top-k candidates with spectral consistency and structural diversity.
-
-`reward_mode: chem` is the paper setting. `reward_mode: nochem` is the formula-matching ablation and does not require a Chemprop-IR checkpoint.
-
-## Installation
-
-IR2Mol and CoCa were tested with Python 3.10.
+Clone the repository and run the commands below from its root. Use a separate Conda environment for each dependency set. The install snippets use Bash.
 
 ```bash
-conda create -n speccal_ir python=3.10
-conda activate speccal_ir
-pip install -r requirements/ir2mol.txt
-pip install -e .
+git clone https://github.com/chenyx1330/SpecCal.git
+cd SpecCal
 ```
 
-Patch Transformer uses its original Python 3.9 environment.
+<details open>
+<summary><strong>IR2Mol and CoCa</strong> · Python 3.10</summary>
+
+The current requirements file pins Torch 2.5.1 and TorchAudio 2.2.0, which require different Torch versions. The command below installs the matching TorchAudio 2.5.1 release while keeping the other pins. It also installs <code>tensorboardX</code>, which the bundled Chemprop-IR runtime imports.
 
 ```bash
-conda create -n speccal_patch python=3.9
-conda activate speccal_patch
-pip install -r requirements/patch_transformer.txt
-pip install -e .
+conda create -n speccal-ir python=3.10
+conda activate speccal-ir
+python -m pip install -r <(sed 's/^torchaudio==2\.2\.0.*/torchaudio==2.5.1/' requirements/ir2mol.txt) tensorboardX
 ```
 
-## Data And Checkpoints
+</details>
 
-Download and prepare datasets locally, then place them under the layouts described in [data/README.md](data/README.md). Place pretrained or trained weights under the paths in [checkpoints/README.md](checkpoints/README.md), or update a copied configuration with your own paths.
-
-- NIST Chemistry WebBook: https://webbook.nist.gov/chemistry/
-- SynSet used by IR2Mol: https://zenodo.org/records/7928396
-
-## Chemprop-IR Reward Model
-
-The paper uses a pretrained Chemprop-IR model for spectral-consistency rewards. Its checkpoint is not redistributed. To reproduce `reward_mode: chem`, either obtain an available Chemprop-IR checkpoint and place its `.pt` files under `checkpoints/chemprop_ir/`, or train one using the bundled runtime:
+<details>
+<summary><strong>Patch Transformer</strong> · Python 3.9</summary>
 
 ```bash
-cd reward_models/chemprop_ir
-python src/chemprop_wrapper/chemprop_IR/train.py \
-  --data_path /path/to/training_data.csv \
-  --dataset_type spectra \
-  --save_dir /path/to/checkpoints/chemprop_ir
+conda create -n speccal-patch python=3.9
+conda activate speccal-patch
+python -m pip install -r requirements/patch_transformer.txt tensorboardX
 ```
 
-## Running IR2Mol And Patch Transformer
+</details>
 
-Copy the relevant YAML, replace all paths under `data/` and `checkpoints/`, then select the desired stages.
+### 2. Prepare data and checkpoints
+
+Download the source data and prepare the model-specific inputs. Use the example configuration for the exact filenames and split. Keep each test set's spectra, reference structures, and any precomputed predictions in the same sample order.
+
+| Benchmark | Source |
+| --- | --- |
+| NIST | [NIST Chemistry WebBook](https://webbook.nist.gov/chemistry/) |
+| SynSet | [Simulated IR spectra released with IR2Mol](https://zenodo.org/records/7928396) |
+
+The [data layout](data/README.md) describes the expected inputs. The [checkpoint layout](checkpoints/README.md) shows where to place base model weights. Datasets and model checkpoints are prepared locally and are distributed by their respective sources where available.
+
+#### Chemprop-IR checkpoint
+
+For spectral scoring, place your compatible Chemprop-IR checkpoint (`.pt`) directly in `checkpoints/chemprop_ir/`. If you use an ensemble, place its `.pt` files in the same directory. See the upstream project for training code and instructions. [Chemprop-IR](https://github.com/gfm-collab/chemprop-IR)
+
+### 3. Run SpecCal
+
+| Base model | NIST example | SynSet example |
+| --- | --- | --- |
+| IR2Mol | [YAML](configs/ir2mol_nist.example.yaml) | [YAML](configs/ir2mol_synset.example.yaml) |
+| Patch Transformer | [YAML](configs/patch_transformer_nist.example.yaml) | [YAML](configs/patch_transformer_synset.example.yaml) |
+| CoCa | [JSON](configs/coca_nist.example.json) | [JSON](configs/coca_synset.example.json) |
+
+#### IR2Mol and Patch Transformer
+
+Copy the corresponding YAML into `configs/` and update its paths for your local inputs and checkpoints. Relative YAML paths are resolved from the configuration directory.
 
 ```bash
 cp configs/ir2mol_nist.example.yaml configs/ir2mol_nist.yaml
+# Edit configs/ir2mol_nist.yaml before running.
 python -m speccal_pipeline --config configs/ir2mol_nist.yaml --print-summary
-
-cp configs/patch_transformer_nist.example.yaml configs/patch_transformer_nist.yaml
-python -m speccal_pipeline --config configs/patch_transformer_nist.yaml --print-summary
 ```
 
-The YAML configurations share three independently selectable stages:
+For Patch Transformer, use its YAML and activate the `speccal-patch` environment. The example configurations enable both baseline prediction (`run.test_direct`) and SpecCal calibration (`run.test_speccal`). Enable `run.train` when you need to train or fine-tune the base model. For IR2Mol, supplying `ir2mol.speccal.initial_predictions_file` lets you reuse existing base predictions with `run.test_direct: false`.
 
-- `run.train`: train or fine-tune the selected base model;
-- `run.test_direct`: run ordinary candidate generation; and
-- `run.test_speccal`: calibrate those candidates with SpecCal.
+The runner writes `run_summary.json` under `output_dir`, with paths to the generated predictions and metrics for each enabled evaluation stage.
 
-All generated artifacts are written below `outputs/`, which is ignored by Git.
+#### CoCa
 
-## Running CoCa
-
-Use the included script to train a CoCa base model. It writes only the best validation checkpoint.
+Copy and edit the corresponding JSON from the repository root, then launch from `base_models/coca/`. The relative paths inside the JSON assume that working directory.
 
 ```bash
+cp configs/coca_nist.example.json configs/coca_nist.json
+# Edit configs/coca_nist.json before running.
 cd base_models/coca
+python mcts_predict.py --config_json ../../configs/coca_nist.json
+```
+
+The run saves `mcts_run_summary.json` and `metrics.json` under the configured output directory. If you need to train the CoCa base model, run the following from the same directory.
+
+```bash
 python train.py \
   --split-csv ../../data/nist/coca/split.csv \
   --vocab ../../data/nist/coca/vocab.json \
   --output ../../checkpoints/coca/nist.pt
 ```
 
-Copy and edit the CoCa JSON, then run its SpecCal calibration entry point from the CoCa directory.
+## Repository structure
 
-```bash
-cp configs/coca_nist.example.json configs/coca_nist.json
-cd base_models/coca
-python mcts_predict.py --config_json ../../configs/coca_nist.json
-
-cp ../../configs/coca_synset.example.json ../../configs/coca_synset.json
-python mcts_predict.py --config_json ../../configs/coca_synset.json
-```
-
-## Example Configurations
-
-| File | Base model | Dataset setting |
-| --- | --- | --- |
-| `configs/ir2mol_nist.example.yaml` | IR2Mol | NIST fine-tuning and evaluation |
-| `configs/ir2mol_synset.example.yaml` | IR2Mol | SynSet pretraining and evaluation |
-| `configs/patch_transformer_nist.example.yaml` | Patch Transformer | NIST fine-tuning and evaluation |
-| `configs/patch_transformer_synset.example.yaml` | Patch Transformer | SynSet pretraining and evaluation |
-| `configs/coca_nist.example.json` | CoCa | NIST calibration |
-| `configs/coca_synset.example.json` | CoCa | SynSet calibration |
+| Directory | Contents |
+| --- | --- |
+| [`speccal_pipeline/`](speccal_pipeline/) | Unified runner and adapters for IR2Mol and Patch Transformer |
+| [`base_models/`](base_models/) | Base model code, data preparation utilities, and model-specific SpecCal integrations |
+| [`reward_models/chemprop_ir/`](reward_models/chemprop_ir/) | Chemprop-IR runtime used for spectral scoring |
+| [`configs/`](configs/) | Examples for the NIST and SynSet settings |
+| [`requirements/`](requirements/) | Dependency lists for the model environments |
 
 ## Citation
 
+If you use SpecCal in your research, please cite the paper.
+
 ```bibtex
-@article{anonymous2027speccal,
-  title   = {SpecCal: Ambiguity-Aware Candidate Calibration for Infrared Spectrum-Based Molecular Structure Reconstruction},
-  author  = {Anonymous},
-  journal = {under review},
-  year    = {2027}
+@inproceedings{chen2027speccal,
+  author    = {Chen, Yixuan and Liu, Bo and Tan, Yusen and Yang, Guokun and Du, Wenjie and Xia, Jun},
+  title     = {{SpecCal}: Ambiguity-Aware Candidate Calibration for Infrared Spectrum-Based Molecular Structure Reconstruction},
+  booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1},
+  year      = {2027},
+  publisher = {Association for Computing Machinery},
+  isbn      = {979-8-4007-3134-1},
+  doi       = {10.1145/3862868.3871702},
+  url       = {https://doi.org/10.1145/3862868.3871702}
 }
 ```
 
-## References
+### Upstream work
 
-This repository includes adapted code from the following projects. Please cite the corresponding papers and repositories when using their base models or reward model.
+Please also cite the relevant upstream work when using a base model or the spectral reward model.
 
-- IR2Mol: https://github.com/rxn4chemistry/rxn-ir-to-structure
-- Patch Transformer: https://wenjin886.github.io/PatchBasedSelfAttention/
-- CoCa-pytorch: https://github.com/lucidrains/CoCa-pytorch
-- Chemprop-IR: https://github.com/gfm-collab/chemprop-IR
+| Component | Reference | Project |
+| --- | --- | --- |
+| IR2Mol | [Alberts et al., 2024](https://doi.org/10.1038/s42004-024-01341-w) | [rxn-ir-to-structure](https://github.com/rxn4chemistry/rxn-ir-to-structure) |
+| Patch Transformer | [Wu et al., 2025](https://doi.org/10.1021/acs.jpca.4c05665) | [Patch-Based Self-Attention](https://wenjin886.github.io/PatchBasedSelfAttention/) |
+| CoCa-based IR-to-structure model | [Zhang and Ha, 2026](https://doi.org/10.1021/acs.jcim.5c01834) | [CoCa-pytorch](https://github.com/lucidrains/CoCa-pytorch) |
+| Chemprop-IR | [McGill et al., 2021](https://doi.org/10.1021/acs.jcim.1c00055) | [chemprop-IR](https://github.com/gfm-collab/chemprop-IR) |
 
-The retained upstream license files are `base_models/ir2mol/LICENSE` and `reward_models/chemprop_ir/LICENSE.txt`.
+Retained upstream license notices are included for [IR2Mol](base_models/ir2mol/LICENSE) and [Chemprop-IR](reward_models/chemprop_ir/LICENSE.txt).
