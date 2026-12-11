@@ -163,8 +163,4 @@ Please also cite the relevant upstream work when using a base model or the spect
 | CoCa-based IR-to-structure model | [Zhang and Ha, 2026](https://doi.org/10.1021/acs.jcim.5c01834) | [CoCa-pytorch](https://github.com/lucidrains/CoCa-pytorch) |
 | Chemprop-IR | [McGill et al., 2021](https://doi.org/10.1021/acs.jcim.1c00055) | [chemprop-IR](https://github.com/gfm-collab/chemprop-IR) |
 
-## Licensing
-
-SpecCal's original source code does not currently have a repository-wide software license. The paper is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Datasets and model checkpoints are subject to the terms of their providers.
-
-See [Third-party notices](THIRD_PARTY_NOTICES.md) for the licenses and copyright notices of bundled or adapted components. Redistribution terms for code sourced from PatchBasedSelfAttention are pending confirmation.
+See [Third-party notices](THIRD_PARTY_NOTICES.md) for upstream copyright and license information.
