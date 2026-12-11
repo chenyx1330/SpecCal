@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use SpecCal, please cite the conference paper below."
+title: "SpecCal"
+type: software
+repository-code: https://github.com/chenyx1330/SpecCal
+authors:
+  - family-names: Chen
+    given-names: Yixuan
+  - family-names: Liu
+    given-names: Bo
+  - family-names: Tan
+    given-names: Yusen
+  - family-names: Yang
+    given-names: Guokun
+  - family-names: Du
+    given-names: Wenjie
+  - family-names: Xia
+    given-names: Jun
+preferred-citation:
+  type: conference-paper
+  title: "SpecCal: Ambiguity-Aware Candidate Calibration for Infrared Spectrum-Based Molecular Structure Reconstruction"
+  authors:
+    - family-names: Chen
+      given-names: Yixuan
+    - family-names: Liu
+      given-names: Bo
+    - family-names: Tan
+      given-names: Yusen
+    - family-names: Yang
+      given-names: Guokun
+    - family-names: Du
+      given-names: Wenjie
+    - family-names: Xia
+      given-names: Jun
+  collection-title: "Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1"
+  publisher:
+    name: "Association for Computing Machinery"
+  year: 2027
+  isbn: "979-8-4007-3134-1"
+  doi: "10.1145/3862868.3871702"
+  url: https://doi.org/10.1145/3862868.3871702

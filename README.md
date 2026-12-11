@@ -15,23 +15,7 @@ Yixuan Chen · Bo Liu · Yusen Tan · Guokun Yang · Wenjie Du · Jun Xia
 
 </div>
 
-SpecCal refines the candidate molecules proposed by a pretrained infrared (IR) spectrum-to-structure model. At inference time, it uses spectral agreement to rerank existing candidates and search for plausible alternatives. The base model stays frozen throughout calibration.
-
-## How it works
-
-```mermaid
-flowchart LR
-    A["Observed IR spectrum"] --> B["Base model candidates"]
-    B --> C["Monte Carlo tree search"]
-    A --> D["Spectral consistency"]
-    D --> C
-    C --> E["Calibrated top-k candidates"]
-```
-
-1. **Generate candidates.** Start from the base model's candidate SMILES.
-2. **Explore local edits.** Use Monte Carlo tree search (MCTS) to expand uncertain token positions with the frozen base model.
-3. **Score spectral agreement.** Predict the IR spectrum of each valid candidate with Chemprop-IR and compare it with the observed spectrum.
-4. **Select the final list.** Use maximal marginal relevance (MMR) to balance spectral consistency with structural diversity.
+SpecCal refines the candidate molecules proposed by a pretrained infrared (IR) spectrum-to-structure model. At inference time, it uses spectral agreement to rerank existing candidates and search for plausible alternatives. Monte Carlo tree search (MCTS) explores local SMILES edits with the frozen base model. Chemprop-IR scores spectral agreement, and maximal marginal relevance (MMR) balances that score with structural diversity in the final list.
 
 ## Quick start
 
@@ -47,12 +31,10 @@ cd SpecCal
 <details open>
 <summary><strong>IR2Mol and CoCa</strong> · Python 3.10</summary>
 
-The current requirements file pins Torch 2.5.1 and TorchAudio 2.2.0, which require different Torch versions. The command below installs the matching TorchAudio 2.5.1 release while keeping the other pins. It also installs <code>tensorboardX</code>, which the bundled Chemprop-IR runtime imports.
-
 ```bash
 conda create -n speccal-ir python=3.10
 conda activate speccal-ir
-python -m pip install -r <(sed 's/^torchaudio==2\.2\.0.*/torchaudio==2.5.1/' requirements/ir2mol.txt) tensorboardX
+python -m pip install -r requirements/ir2mol.txt
 ```
 
 </details>
@@ -63,21 +45,14 @@ python -m pip install -r <(sed 's/^torchaudio==2\.2\.0.*/torchaudio==2.5.1/' req
 ```bash
 conda create -n speccal-patch python=3.9
 conda activate speccal-patch
-python -m pip install -r requirements/patch_transformer.txt tensorboardX
+python -m pip install -r requirements/patch_transformer.txt
 ```
 
 </details>
 
 ### 2. Prepare data and checkpoints
 
-Download the source data and prepare the model-specific inputs. Use the example configuration for the exact filenames and split. Keep each test set's spectra, reference structures, and any precomputed predictions in the same sample order.
-
-| Benchmark | Source |
-| --- | --- |
-| NIST | [NIST Chemistry WebBook](https://webbook.nist.gov/chemistry/) |
-| SynSet | [Simulated IR spectra released with IR2Mol](https://zenodo.org/records/7928396) |
-
-The [data layout](data/README.md) describes the expected inputs. The [checkpoint layout](checkpoints/README.md) shows where to place base model weights. Datasets and model checkpoints are prepared locally and are distributed by their respective sources where available.
+The [data guide](data/README.md) links to NIST and SynSet and describes the model-specific inputs. The [checkpoint guide](checkpoints/README.md) shows where to place the model weights. Keep each test set's spectra, reference structures, and precomputed predictions in the same sample order.
 
 #### Chemprop-IR checkpoint
 
@@ -96,9 +71,9 @@ Place the Chemprop-IR checkpoint (`.pt`) in `checkpoints/chemprop_ir/`. To train
 Copy the corresponding YAML into `configs/` and update its paths for your local inputs and checkpoints. Relative YAML paths are resolved from the configuration directory.
 
 ```bash
-cp configs/ir2mol_nist.example.yaml configs/ir2mol_nist.yaml
-# Edit configs/ir2mol_nist.yaml before running.
-python -m speccal_pipeline --config configs/ir2mol_nist.yaml --print-summary
+cp configs/ir2mol_nist.example.yaml configs/ir2mol_nist.local.yaml
+# Edit configs/ir2mol_nist.local.yaml before running.
+python -m speccal_pipeline --config configs/ir2mol_nist.local.yaml --print-summary
 ```
 
 For Patch Transformer, use its YAML and activate the `speccal-patch` environment. The example configurations enable both baseline prediction (`run.test_direct`) and SpecCal calibration (`run.test_speccal`). Enable `run.train` when you need to train or fine-tune the base model. For IR2Mol, supplying `ir2mol.speccal.initial_predictions_file` lets you reuse existing base predictions with `run.test_direct: false`.
@@ -110,10 +85,10 @@ The runner writes `run_summary.json` under `output_dir`, with paths to the gener
 Copy and edit the corresponding JSON from the repository root, then launch from `base_models/coca/`. The relative paths inside the JSON assume that working directory.
 
 ```bash
-cp configs/coca_nist.example.json configs/coca_nist.json
-# Edit configs/coca_nist.json before running.
+cp configs/coca_nist.example.json configs/coca_nist.local.json
+# Edit configs/coca_nist.local.json before running.
 cd base_models/coca
-python mcts_predict.py --config_json ../../configs/coca_nist.json
+python mcts_predict.py --config_json ../../configs/coca_nist.local.json
 ```
 
 The run saves `mcts_run_summary.json` and `metrics.json` under the configured output directory. If you need to train the CoCa base model, run the following from the same directory.
@@ -137,7 +112,7 @@ python train.py \
 
 ## Citation
 
-If you use SpecCal in your research, please cite the paper.
+If you use SpecCal in your research, please cite the paper. Citation metadata is also available in [CITATION.cff](CITATION.cff).
 
 ```bibtex
 @inproceedings{chen2027speccal,

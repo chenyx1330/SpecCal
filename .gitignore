@@ -2,6 +2,12 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .DS_Store
+.venv/
+*.egg-info/
+/build/
+/dist/
+/configs/*.local.yaml
+/configs/*.local.json
 
 data/*
 !data/README.md

@@ -20,4 +20,5 @@ jcamp==1.2.2
 # Utilities
 tqdm>=4.66
 PyYAML>=6.0
+tensorboardX==2.6.4
 tensorboard==2.14.1
