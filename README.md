@@ -8,6 +8,10 @@ Yixuan Chen · Bo Liu · Yusen Tan · Guokun Yang · Wenjie Du · Jun Xia
 
 **KDD ’27** · [Paper DOI](https://doi.org/10.1145/3862868.3871702) · [Quick start](#quick-start) · [Citation](#citation)
 
+<p>
+  <img src="assets/speccal-hero.webp" width="900" alt="Concept illustration showing infrared spectral traces branching toward several candidate molecular structures, with one candidate highlighted.">
+</p>
+
 </div>
 
 SpecCal refines the candidate molecules proposed by a pretrained infrared (IR) spectrum-to-structure model. At inference time, it uses spectral agreement to rerank existing candidates and search for plausible alternatives. The base model stays frozen throughout calibration.
